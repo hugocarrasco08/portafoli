@@ -73,6 +73,86 @@ const proyectos = [
     },
   },
   {
+    slug: 'sistema-citas',
+    titulo: 'Sistema de citas para Mímate Estética',
+    categoria: 'Sistemas',
+    tambienEn: ['Web'],
+    destacado: true,
+    periodo: 'Noviembre 2026 – ahora',
+    estado: 'A punto de salir a producción',
+    autoria: 'Diseñado y dirigido por mí · desarrollado con agentes de IA',
+    descripcion:
+      'Agenda, solicitudes de cita y recordatorios para un centro de estética real que lleva una sola persona. Sustituye a la libreta y al WhatsApp a mano: la dueña ve su día en el móvil, las clientas piden cita desde la web y los mensajes salen preparados. Con copias cifradas, despliegue con Ansible y un entorno de pruebas aparte.',
+    tecnologias: ['TypeScript', 'Fastify', 'Next.js', 'PostgreSQL', 'Zod', 'Docker', 'Caddy', 'restic', 'Ansible', 'GitHub Actions'],
+    detalle: {
+      subtitulo:
+        'Un producto completo para un negocio de verdad: lo diseñé y lo especifiqué fase a fase, lo desarrollé con agentes de IA trabajando de noche sobre esas especificaciones, y de día revisaba, probaba y corregía. Cada decisión está escrita con la alternativa que descarté.',
+      cifras: [
+        { valor: '60', texto: 'hitos completados' },
+        { valor: '640', texto: 'tests automáticos' },
+        { valor: '192', texto: 'comprobaciones en navegador' },
+        { valor: '~40.000', texto: 'líneas de TypeScript' },
+        { valor: '0', texto: 'datos reales en el repositorio' },
+      ],
+      capturas: [
+        { src: '/proyectos/citas/panel-hoy.webp', alt: 'Pantalla «Hoy» del panel en escritorio, con las citas del día, lo previsto y las solicitudes nuevas', ancho: 1280, alto: 900, pie: 'El día de la dueña en el escritorio' },
+        { src: '/proyectos/citas/movil-hoy.webp', alt: 'Pantalla «Hoy» en el móvil con la siguiente cita y botones de WhatsApp y llamar', ancho: 520, alto: 1027, pie: 'Hoy, en el móvil' },
+        { src: '/proyectos/citas/movil-solicitudes.webp', alt: 'Pantalla de solicitudes de cita llegadas desde la web, con los huecos libres de ese día', ancho: 520, alto: 1027, pie: 'Solicitudes desde la web' },
+        { src: '/proyectos/citas/movil-reservar.webp', alt: 'Página pública para pedir cita, con el catálogo de tratamientos por categorías', ancho: 520, alto: 1027, pie: 'Lo que ve la clienta' },
+      ],
+      notaCapturas: 'Capturas del modo de demostración: todas las clientas y teléfonos son ficticios.',
+      fases: [
+        { nombre: 'Núcleo', estado: 'hecha', texto: 'API con Fastify y Zod, Postgres, motor de huecos con cobertura del 100 % (incluido el cambio de hora), panel PWA pensado para el móvil y recordatorios con un toque.' },
+        { nombre: 'Solicitudes y privacidad', estado: 'hecha', texto: 'Las clientas piden cita desde la web y la dueña acepta o propone otra hora. Citas pegadas para no dejar huecos muertos, cuentas reales, borrado de datos y textos legales.' },
+        { nombre: 'El negocio real', estado: 'hecha', texto: 'Catálogo real de 68 servicios, precio en cada cita, historial de cada clienta, envío de la ubicación, confirmaciones del día antes y consentimientos firmados y cifrados para láser y HIFU.' },
+        { nombre: 'Bonos, ofertas y rediseño', estado: 'hecha', texto: 'Bonos de sesiones, ofertas y campañas con baja, formularios previos por clienta y una interfaz rehecha con la identidad de la marca.' },
+        { nombre: 'Puesta en producción', estado: 'hecha', texto: 'Imagen Docker, Caddy con HTTPS, copias 3-2-1 con restic y restauración probada, Ansible con prueba de humo y vuelta atrás, alertas, CI con Trivy y gitleaks y un entorno de pruebas aislado.' },
+        { nombre: 'VPS y uso real', estado: 'idea', texto: 'Elegir un VPS en la UE, publicar en citas.mimateestetica.com y unas semanas de uso real antes de encender el envío automático por WhatsApp.' },
+      ],
+      retos: [
+        {
+          titulo: 'La API llevaba días sin arrancar',
+          problema:
+            'Todos los tests estaban en verde, pero al montar el recorrido completo en el navegador la API no llegaba a arrancar.',
+          solucion:
+            'El cierre del planificador de mensajes se registraba después de arrancar el servidor, y Fastify lo rechazaba. Los tests no lo veían porque montan la aplicación sin el fichero de arranque. Lo arreglé y ahora lo cubre la prueba de navegador.',
+          leccion: 'Los tests unitarios no prueban que el programa arranque. Hace falta al menos una prueba de extremo a extremo.',
+        },
+        {
+          titulo: 'El entorno de pruebas tenía WhatsApp encendido',
+          problema:
+            'Al probar el entorno de pruebas con Docker de verdad, arrancaba con el envío de WhatsApp activo, justo lo que nunca debía pasar.',
+          solucion:
+            'La variable que lo identifica como entorno de pruebas no llegaba al contenedor. Se la pasé y añadí una guarda: con esa variable, la API se niega a arrancar si WhatsApp está encendido.',
+          leccion: 'Lo que solo se ha validado por escrito hay que probarlo montado. Y lo peligroso, mejor que lo impida el código.',
+        },
+        {
+          titulo: 'Un CVE crítico que no era mío',
+          problema: 'El escaneo de Trivy en la CI empezó a fallar por una vulnerabilidad crítica en cross-spawn.',
+          solucion:
+            'No venía de mis dependencias, sino del npm que trae la imagen oficial de Node. Actualicé npm dentro de la imagen y comprobé que todo seguía construyendo y funcionando.',
+          leccion: 'La imagen base también es código que despliegas. Hay que escanearla.',
+        },
+        {
+          titulo: 'Las copias fallaban solo en la CI',
+          problema: 'Los tests de restauración pasaban en local y fallaban en GitHub Actions.',
+          solucion:
+            'El runner trae pg_dump 17, que escribe una opción que Postgres 15 no entiende. Instalé en la CI el cliente de la misma versión que la base.',
+          leccion: 'Las herramientas de copia tienen que ser de la misma versión que la base que copian.',
+        },
+      ],
+      decisiones: [
+        { titulo: 'La demo no puede contactar con nadie', texto: 'El negocio de demostración solo enseña la vista previa de los mensajes, y en producción la API no arranca si la cuenta demo sigue activa.' },
+        { titulo: 'Solapes imposibles en la propia base', texto: 'Una restricción de exclusión en Postgres impide dos citas solapadas para la misma persona o el mismo aparato, aunque falle la lógica de la aplicación.' },
+        { titulo: 'Consentimientos cifrados', texto: 'Las respuestas se guardan con AES-256-GCM. La clave vive aparte de las copias y de su contraseña: si se pierde una, la otra no basta.' },
+        { titulo: 'Nada se despliega solo', texto: 'La CI solo comprueba. Cada versión pasa primero por el entorno de pruebas y luego se despliega la misma a producción, con vuelta atrás si la prueba de humo falla.' },
+      ],
+      siguiente:
+        'Falta elegir el VPS en la UE y publicarlo en citas.mimateestetica.com. Después, unas semanas de uso real, y solo entonces el envío automático por WhatsApp y un asistente de IA para la dueña.',
+      notaRepo: 'El repositorio es privado porque es el sistema de un negocio real: enseño el código y la documentación bajo petición.',
+    },
+  },
+  {
     slug: 'trading-lab',
     titulo: 'Bots de trading y laboratorio de backtesting',
     categoria: 'Automatización',

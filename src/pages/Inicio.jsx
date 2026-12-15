@@ -34,6 +34,7 @@ export default function Inicio() {
   useTitulo(null)
   const rol = useMaquinaDeEscribir(ROLES)
   const homelab = buscarProyecto('homelab')
+  const citas = buscarProyecto('sistema-citas')
   const otros = proyectos.filter((p) => !p.destacado).slice(0, 3)
 
   return (
@@ -54,7 +55,8 @@ export default function Inicio() {
           <p className="intro">
             Estudio 2º de ASIX en Mallorca. Monto servidores, los aseguro y documento cada decisión. Mi
             proyecto principal es un homelab que trato como si estuviera en producción: copias
-            probadas, acceso sin puertos abiertos y todo reconstruible con Ansible.
+            probadas, acceso sin puertos abiertos y todo reconstruible con Ansible. Y estoy a punto de
+            poner en producción el sistema de citas de un centro de estética real.
           </p>
           <div className="botones">
             <Link to="/proyectos/homelab" className="boton">
@@ -104,6 +106,37 @@ export default function Inicio() {
                   {paso}
                 </div>
               ))}
+            </div>
+          </Link>
+        </Reveal>
+      </section>
+
+      <section className="seccion">
+        <Reveal className="cabecera-seccion">
+          <span className="antetitulo">// en camino a producción</span>
+          <h2>Un sistema para un negocio real</h2>
+        </Reveal>
+        <Reveal>
+          <Link to="/proyectos/sistema-citas" className="destacado">
+            <div className="destacado-texto">
+              <span className="etiqueta etiqueta-sistemas">{citas.categoria}</span>
+              <h3>{citas.titulo}</h3>
+              <p>{citas.descripcion}</p>
+              <ul className="tecnologias">
+                {citas.tecnologias.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <span className="leer-mas">Ver el caso completo →</span>
+            </div>
+            <div className="destacado-captura">
+              <img
+                src="/proyectos/citas/movil-hoy.webp"
+                alt="Pantalla «Hoy» del panel en el móvil, con datos de demostración"
+                width="520"
+                height="1027"
+                loading="lazy"
+              />
             </div>
           </Link>
         </Reveal>

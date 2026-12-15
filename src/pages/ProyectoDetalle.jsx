@@ -44,6 +44,49 @@ function Arquitectura() {
   )
 }
 
+// Esquema del sistema de citas: quién entra, por dónde y qué hay detrás.
+function ArquitecturaCitas() {
+  return (
+    <div className="arquitectura" role="img" aria-label="Arquitectura: la dueña desde el panel y las clientas desde la web entran por Caddy con HTTPS, que sirve el panel Next.js y la API Fastify sobre Postgres; las copias van cifradas con restic fuera del servidor.">
+      <div className="arq-columna">
+        <span className="arq-titulo">Quién lo usa</span>
+        <div className="arq-nodo">📱 La dueña<small>panel PWA</small></div>
+        <div className="arq-nodo">🌐 Las clientas<small>web y /reservar</small></div>
+      </div>
+      <div className="arq-flecha" aria-hidden="true">
+        <span>HTTPS</span>
+      </div>
+      <div className="arq-columna">
+        <span className="arq-titulo">Entrada</span>
+        <div className="arq-nodo acento">Caddy<small>certificados automáticos</small></div>
+        <div className="arq-nota">staging aparte, con contraseña</div>
+      </div>
+      <div className="arq-flecha" aria-hidden="true">
+        <span>interno</span>
+      </div>
+      <div className="arq-servidor">
+        <span className="arq-titulo">VPS en la UE · Docker Compose</span>
+        <div className="arq-servicios">
+          <div className="arq-nodo">Panel<small>Next.js · móvil primero</small></div>
+          <div className="arq-nodo acento">API<small>Fastify · Zod · OpenAPI</small></div>
+        </div>
+        <div className="arq-nodo">PostgreSQL 15<small>business_id en todo · sin solapes</small></div>
+        <div className="arq-capa">consentimientos AES-256-GCM · logs sin teléfonos · demo que no envía nada</div>
+        <div className="arq-copias">
+          <span>restic</span>
+          <span className="tenue">→</span>
+          <span>copia cifrada fuera</span>
+          <span>+</span>
+          <span>restauración mensual</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const DIAGRAMAS = { homelab: Arquitectura, 'sistema-citas': ArquitecturaCitas }
+const claseCategoria = (c) => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
 export default function ProyectoDetalle() {
   const { slug } = useParams()
   const proyecto = buscarProyecto(slug)
@@ -51,6 +94,7 @@ export default function ProyectoDetalle() {
 
   if (!proyecto || !proyecto.detalle) return <NoEncontrada />
   const { detalle } = proyecto
+  const Diagrama = DIAGRAMAS[slug]
 
   return (
     <article className="caso">
@@ -59,10 +103,12 @@ export default function ProyectoDetalle() {
           ← cd ../proyectos
         </Link>
         <div className="caso-meta">
-          <span className="etiqueta etiqueta-sistemas">{proyecto.categoria}</span>
+          <span className={`etiqueta etiqueta-${claseCategoria(proyecto.categoria)}`}>{proyecto.categoria}</span>
           {proyecto.periodo && <span className="tenue">{proyecto.periodo}</span>}
+          {proyecto.estado && <span className="caso-estado">{proyecto.estado}</span>}
         </div>
         <h1>{proyecto.titulo}</h1>
+        {proyecto.autoria && <p className="caso-autoria">{proyecto.autoria}</p>}
         <p className="caso-subtitulo">{detalle.subtitulo}</p>
         <ul className="tecnologias">
           {proyecto.tecnologias.map((t) => (
@@ -80,14 +126,32 @@ export default function ProyectoDetalle() {
         ))}
       </Reveal>
 
-      {slug === 'homelab' && (
+      {detalle.capturas && (
+        <section className="seccion">
+          <Reveal className="cabecera-seccion">
+            <span className="antetitulo">// capturas</span>
+            <h2>Cómo se ve</h2>
+            {detalle.notaCapturas && <p className="subtitulo">{detalle.notaCapturas}</p>}
+          </Reveal>
+          <div className="galeria">
+            {detalle.capturas.map((c, i) => (
+              <Reveal as="figure" key={c.src} className={c.ancho > c.alto ? 'captura ancha' : 'captura'} retraso={i * 60}>
+                <img src={c.src} alt={c.alt} width={c.ancho} height={c.alto} loading="lazy" />
+                <figcaption>{c.pie}</figcaption>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {Diagrama && (
         <section className="seccion">
           <Reveal className="cabecera-seccion">
             <span className="antetitulo">// arquitectura</span>
             <h2>Cómo está montado</h2>
           </Reveal>
           <Reveal>
-            <Arquitectura />
+            <Diagrama />
           </Reveal>
         </section>
       )}
@@ -162,7 +226,9 @@ export default function ProyectoDetalle() {
             Ver más proyectos
           </Link>
         </div>
-        <p className="nota">El repositorio es privado: comparto la documentación y el código bajo petición.</p>
+        <p className="nota">
+          {detalle.notaRepo ?? 'El repositorio es privado: comparto la documentación y el código bajo petición.'}
+        </p>
       </Reveal>
     </article>
   )

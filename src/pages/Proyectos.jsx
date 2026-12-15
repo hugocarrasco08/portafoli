@@ -11,7 +11,7 @@ export default function Proyectos() {
 
   const texto = busqueda.trim().toLowerCase()
   const visibles = proyectos.filter((p) => {
-    const coincideCategoria = filtro === 'Todos' || p.categoria === filtro
+    const coincideCategoria = filtro === 'Todos' || p.categoria === filtro || p.tambienEn?.includes(filtro)
     const coincideTexto =
       !texto ||
       p.titulo.toLowerCase().includes(texto) ||
