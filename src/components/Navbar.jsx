@@ -1,52 +1,66 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 
 const ENLACES = [
-  { id: 'inicio', texto: 'Inicio' },
-  { id: 'proyectos', texto: 'Proyectos' },
-  { id: 'contacto', texto: 'Contacto' },
-  { id: 'newsletter', texto: 'Newsletter' },
+  { to: '/', texto: 'Inicio', fin: true },
+  { to: '/proyectos', texto: 'Proyectos', fin: true },
+  { to: '/proyectos/homelab', texto: 'Homelab' },
 ]
 
-export default function Navbar({ paginaActual, onNavegar }) {
-  // useState: menú abierto o cerrado en móvil.
-  const [menuAbierto, setMenuAbierto] = useState(false)
+export default function Navbar() {
+  const [conScroll, setConScroll] = useState(false)
+  // Cada navegación tiene su propia key: el menú del móvil recuerda en cuál se abrió
+  // y se cierra solo al cambiar de página (aunque luego se vuelva a la misma URL).
+  const { key } = useLocation()
+  const [menuAbiertoEn, setMenuAbiertoEn] = useState(null)
+  const menuAbierto = menuAbiertoEn === key
 
-  function irA(id) {
-    onNavegar(id)
-    setMenuAbierto(false)
-  }
+  // La barra gana fondo al bajar.
+  useEffect(() => {
+    const alBajar = () => setConScroll(window.scrollY > 8)
+    alBajar()
+    window.addEventListener('scroll', alBajar, { passive: true })
+    return () => window.removeEventListener('scroll', alBajar)
+  }, [])
 
   return (
-    <header className="navbar">
-      <button type="button" className="logo" onClick={() => irA('inicio')}>
-        <span className="prompt">hugo@portafoli</span>:~$
-      </button>
+    <header className={`navbar ${conScroll ? 'con-scroll' : ''}`}>
+      <div className="navbar-dentro">
+        <Link to="/" className="logo">
+          <span className="prompt">hugo</span>
+          <span className="tenue">@</span>portafoli<span className="tenue">:~$</span>
+          <span className="cursor-logo" aria-hidden="true" />
+        </Link>
 
-      <button
-        type="button"
-        className="boton-menu"
-        aria-label="Abrir menú"
-        aria-expanded={menuAbierto}
-        onClick={() => setMenuAbierto(!menuAbierto)}
-      >
-        ☰
-      </button>
+        <button
+          type="button"
+          className="boton-menu"
+          aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuAbierto}
+          onClick={() => setMenuAbiertoEn(menuAbierto ? null : key)}
+        >
+          <span />
+          <span />
+        </button>
 
-      <nav className={menuAbierto ? 'menu abierto' : 'menu'}>
-        <ul>
-          {ENLACES.map((enlace) => (
-            <li key={enlace.id}>
-              <button
-                type="button"
-                className={paginaActual === enlace.id ? 'enlace activo' : 'enlace'}
-                onClick={() => irA(enlace.id)}
-              >
-                {enlace.texto}
-              </button>
+        {/* Pulsar cualquier enlace del menú lo cierra (también si es la página actual). */}
+        <nav className={menuAbierto ? 'menu abierto' : 'menu'} onClick={(e) => e.target.closest('a') && setMenuAbiertoEn(null)}>
+          <ul>
+            {ENLACES.map((enlace) => (
+              <li key={enlace.to}>
+                <NavLink to={enlace.to} end={enlace.fin} className={({ isActive }) => (isActive ? 'enlace activo' : 'enlace')}>
+                  {enlace.texto}
+                </NavLink>
+              </li>
+            ))}
+            <li>
+              <Link to="/contacto" className="boton boton-pequeno">
+                Contactar
+              </Link>
             </li>
-          ))}
-        </ul>
-      </nav>
+          </ul>
+        </nav>
+      </div>
     </header>
   )
 }

@@ -4,10 +4,30 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Portafolio de Hugo Carrasco, técnico de sistemas y ciberseguridad" />
-    <title>Hugo Carrasco | Portafolio</title>
+    <meta name="theme-color" content="#07090d" />
+    <title>Hugo Carrasco · Sistemas, redes y seguridad</title>
+    <meta
+      name="description"
+      content="Hugo Carrasco, estudiante de ASIX en Mallorca. Sistemas, redes y ciberseguridad: homelab con Docker, Tailscale, copias 3-2-1, hardening y Ansible."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Hugo Carrasco · Sistemas, redes y seguridad" />
+    <meta
+      property="og:description"
+      content="Portafolio de Hugo Carrasco: un homelab tratado como producción y proyectos de sistemas, redes y seguridad."
+    />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
+    <!-- Copia oculta del formulario de contacto para que Netlify Forms lo detecte al publicar. -->
+    <form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="nombre" />
+      <input type="email" name="email" />
+      <input type="text" name="asunto" />
+      <textarea name="mensaje"></textarea>
+      <input type="text" name="bot-field" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

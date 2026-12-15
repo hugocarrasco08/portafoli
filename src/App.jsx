@@ -1,46 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
+import { Routes, Route, useLocation } from 'react-router'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Proyectos from './pages/Proyectos.jsx'
+import ProyectoDetalle from './pages/ProyectoDetalle.jsx'
 import Contacto from './pages/Contacto.jsx'
-import Newsletter from './pages/Newsletter.jsx'
-
-const TITULOS = {
-  inicio: 'Inicio',
-  proyectos: 'Proyectos',
-  contacto: 'Contacto',
-  newsletter: 'Newsletter',
-}
+import NoEncontrada from './pages/NoEncontrada.jsx'
 
 export default function App() {
-  // useState: guarda qué página se está viendo. Es nuestra "navegación" sin React Router.
-  const [pagina, setPagina] = useState('inicio')
+  const { pathname } = useLocation()
 
-  // useEffect: cada vez que cambia la página, actualizamos el título de la pestaña
-  // y volvemos arriba del todo (efecto secundario fuera de React: el DOM del navegador).
+  // Al cambiar de página, volver arriba.
   useEffect(() => {
-    document.title = `${TITULOS[pagina]} | Hugo Carrasco`
-    window.scrollTo(0, 0)
-  }, [pagina])
-
-  function mostrarPagina() {
-    switch (pagina) {
-      case 'proyectos':
-        return <Proyectos />
-      case 'contacto':
-        return <Contacto />
-      case 'newsletter':
-        return <Newsletter />
-      default:
-        return <Inicio onNavegar={setPagina} />
-    }
-  }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
 
   return (
     <>
-      <Navbar paginaActual={pagina} onNavegar={setPagina} />
-      <main className="contenido">{mostrarPagina()}</main>
+      <div className="fondo" aria-hidden="true" />
+      <Navbar />
+      <main className="contenido">
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/proyectos" element={<Proyectos />} />
+          <Route path="/proyectos/:slug" element={<ProyectoDetalle />} />
+          <Route path="/contacto" element={<Contacto />} />
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
+      </main>
       <Footer />
     </>
   )

@@ -1,8 +1,11 @@
-import { useState, useEffect } from 'react'
-import { useImmer } from 'use-immer'
+import { useState } from 'react'
+import Reveal from '../components/Reveal.jsx'
+import useTitulo from '../hooks/useTitulo.js'
+import { CORREO, ENLACES } from '../data/perfil.js'
 
-const FORMULARIO_VACIO = { nombre: '', email: '', asunto: 'Proyecto web', mensaje: '' }
-const MAX_MENSAJE = 500
+const FORMULARIO_VACIO = { nombre: '', email: '', asunto: 'Prácticas o empleo', mensaje: '', 'bot-field': '' }
+const MAX_MENSAJE = 1000
+const ASUNTOS = ['Prácticas o empleo', 'Proyecto o colaboración', 'Documentación del homelab', 'Otro']
 
 function validar(form) {
   const errores = {}
@@ -13,89 +16,134 @@ function validar(form) {
 }
 
 export default function Contacto() {
-  // useImmer: todos los campos del formulario en un solo objeto.
-  const [form, updateForm] = useImmer(FORMULARIO_VACIO)
-  // useState: errores de validación y si el mensaje se ha enviado.
+  useTitulo('Contacto')
+  const [form, setForm] = useState(FORMULARIO_VACIO)
   const [errores, setErrores] = useState({})
-  const [enviado, setEnviado] = useState(false)
-
-  // useEffect: el aviso de "mensaje enviado" desaparece solo a los 4 segundos.
-  // Si el componente se desmonta antes, el return cancela el temporizador.
-  useEffect(() => {
-    if (!enviado) return
-    const temporizador = setTimeout(() => setEnviado(false), 4000)
-    return () => clearTimeout(temporizador)
-  }, [enviado])
+  // 'inicio' | 'enviando' | 'enviado' | 'error'
+  const [estado, setEstado] = useState('inicio')
 
   function cambiarCampo(e) {
     const { name, value } = e.target
-    updateForm((draft) => {
-      draft[name] = value
-    })
+    setForm((f) => ({ ...f, [name]: value }))
   }
 
-  function enviar(e) {
+  // El formulario lo recoge Netlify Forms: se envía a "/" con el nombre del formulario.
+  // La copia oculta en index.html es la que Netlify detecta al publicar.
+  async function enviar(e) {
     e.preventDefault()
     const nuevosErrores = validar(form)
     setErrores(nuevosErrores)
-    if (Object.keys(nuevosErrores).length === 0) {
-      setEnviado(true)
-      updateForm(() => FORMULARIO_VACIO)
+    if (Object.keys(nuevosErrores).length > 0) return
+
+    setEstado('enviando')
+    try {
+      const respuesta = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ 'form-name': 'contacto', ...form }).toString(),
+      })
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
+      setEstado('enviado')
+      setForm(FORMULARIO_VACIO)
+    } catch {
+      setEstado('error')
     }
   }
 
   return (
-    <section className="seccion estrecha">
-      <h1>Contacto</h1>
-      <p className="subtitulo">
-        ¿Tienes un proyecto o una oferta de prácticas? Escríbeme y te respondo lo antes posible.
-      </p>
-
-      {enviado && (
-        <p className="aviso exito" role="status">
-          ✔ Mensaje enviado. ¡Gracias por escribir!
+    <section className="seccion primera contacto">
+      <Reveal className="cabecera-pagina">
+        <span className="antetitulo">~/contacto</span>
+        <h1>Hablemos</h1>
+        <p className="subtitulo">
+          ¿Una oferta de prácticas, un proyecto o quieres ver la documentación del homelab? Escríbeme y te
+          respondo lo antes posible.
         </p>
-      )}
+      </Reveal>
 
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <label htmlFor="nombre">Nombre</label>
-        <input id="nombre" name="nombre" type="text" value={form.nombre} onChange={cambiarCampo} />
-        {errores.nombre && <span className="error">{errores.nombre}</span>}
+      <div className="contacto-rejilla">
+        <Reveal className="caja">
+          {estado === 'enviado' ? (
+            <div className="aviso exito" role="status">
+              <h2>✓ Mensaje enviado</h2>
+              <p>Gracias por escribir. Te respondo en cuanto pueda.</p>
+              <button type="button" className="boton secundario" onClick={() => setEstado('inicio')}>
+                Enviar otro
+              </button>
+            </div>
+          ) : (
+            <form className="formulario" name="contacto" onSubmit={enviar} noValidate>
+              <p className="oculto">
+                <label>
+                  No rellenes esto: <input name="bot-field" value={form['bot-field']} onChange={cambiarCampo} />
+                </label>
+              </p>
 
-        <label htmlFor="email">Correo electrónico</label>
-        <input id="email" name="email" type="email" value={form.email} onChange={cambiarCampo} />
-        {errores.email && <span className="error">{errores.email}</span>}
+              <div className="campos-dobles">
+                <div className="campo">
+                  <label htmlFor="nombre">Nombre</label>
+                  <input id="nombre" name="nombre" type="text" autoComplete="name" value={form.nombre} onChange={cambiarCampo} aria-invalid={Boolean(errores.nombre)} />
+                  {errores.nombre && <span className="error">{errores.nombre}</span>}
+                </div>
+                <div className="campo">
+                  <label htmlFor="email">Correo electrónico</label>
+                  <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={cambiarCampo} aria-invalid={Boolean(errores.email)} />
+                  {errores.email && <span className="error">{errores.email}</span>}
+                </div>
+              </div>
 
-        <label htmlFor="asunto">Asunto</label>
-        <select id="asunto" name="asunto" value={form.asunto} onChange={cambiarCampo}>
-          <option>Proyecto web</option>
-          <option>Administración de sistemas</option>
-          <option>Prácticas (FCT)</option>
-          <option>Otro</option>
-        </select>
+              <div className="campo">
+                <label htmlFor="asunto">Asunto</label>
+                <select id="asunto" name="asunto" value={form.asunto} onChange={cambiarCampo}>
+                  {ASUNTOS.map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </select>
+              </div>
 
-        <label htmlFor="mensaje">Mensaje</label>
-        <textarea
-          id="mensaje"
-          name="mensaje"
-          rows="6"
-          maxLength={MAX_MENSAJE}
-          value={form.mensaje}
-          onChange={cambiarCampo}
-        />
-        <span className="contador">
-          {form.mensaje.length}/{MAX_MENSAJE}
-        </span>
-        {errores.mensaje && <span className="error">{errores.mensaje}</span>}
+              <div className="campo">
+                <label htmlFor="mensaje">Mensaje</label>
+                <textarea id="mensaje" name="mensaje" rows="6" maxLength={MAX_MENSAJE} value={form.mensaje} onChange={cambiarCampo} aria-invalid={Boolean(errores.mensaje)} />
+                <span className="contador">
+                  {form.mensaje.length}/{MAX_MENSAJE}
+                </span>
+                {errores.mensaje && <span className="error">{errores.mensaje}</span>}
+              </div>
 
-        <button type="submit" className="boton">Enviar mensaje</button>
-      </form>
+              {estado === 'error' && (
+                <p className="aviso fallo" role="alert">
+                  No se pudo enviar. Prueba otra vez o escríbeme a {CORREO}.
+                </p>
+              )}
 
-      <div className="otros-contactos">
-        <p>También me encuentras en:</p>
-        <a href="https://github.com/hugocarrasco08" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/hugo-carrasco-alonso-449601380" target="_blank" rel="noreferrer">LinkedIn</a>
-        <p>📍 Marratxí, Mallorca</p>
+              <button type="submit" className="boton" disabled={estado === 'enviando'}>
+                {estado === 'enviando' ? 'Enviando…' : 'Enviar mensaje'}
+              </button>
+            </form>
+          )}
+        </Reveal>
+
+        <Reveal className="contacto-lateral" retraso={100}>
+          <div className="caja">
+            <h2>Escríbeme directamente</h2>
+            <a className="red-social" href={`mailto:${CORREO}`}>
+              <strong>Correo</strong>
+              <span>{CORREO}</span>
+            </a>
+            <a className="red-social" href={ENLACES.linkedin} target="_blank" rel="noreferrer">
+              <strong>LinkedIn</strong>
+              <span>Hugo Carrasco Alonso ↗</span>
+            </a>
+            <a className="red-social" href={ENLACES.github} target="_blank" rel="noreferrer">
+              <strong>GitHub</strong>
+              <span>@hugocarrasco08 ↗</span>
+            </a>
+          </div>
+          <div className="caja">
+            <h2>Dónde</h2>
+            <p>Marratxí, Mallorca.</p>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
