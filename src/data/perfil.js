@@ -23,6 +23,11 @@ export const FORMACION = [
     lugar: 'IES Emili Darder · Palma',
   },
   {
+    periodo: '2022 – 2024',
+    titulo: 'Bachillerato General',
+    lugar: 'IES Sant Marçal · Marratxí',
+  },
+  {
     periodo: 'Certificado',
     titulo: 'Inglés B2 · Cambridge First',
     lugar: 'Cambridge English',
